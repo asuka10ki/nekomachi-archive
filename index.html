@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="猫町.の過去の課題本・鑑賞作品を、書名・著者・開催年・開催場所・ジャンル・運営名から探す検索ページ。">
+  <title>過去の課題本検索 | 猫町.</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#results">検索結果へ</a>
+  <header class="page-header">
+    <div class="page-header-inner">
+      <a class="page-brand" href="https://nekomachi-club.com/top">猫町.</a>
+      <a class="page-home" href="https://nekomachi-club.com/top">トップへ戻る</a>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>過去の課題本・鑑賞作品</h1>
+      <p class="edition" id="coverage-period" hidden></p>
+      <p><a href="https://nekomachi-club.com/events?filter_type=upcoming&amp;order_type=start_date_asc">開催予定の読書会・イベント</a></p>
+    </div>
+    <form id="search-form" class="search-panel" role="search" aria-label="課題本の検索">
+      <label for="keyword">作品名・著者・制作者・運営名</label>
+      <div class="search-input"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" id="keyword" name="q" placeholder="例：カラマーゾフの兄弟、夏目漱石、駒井組" autocomplete="off"><button type="button" class="clear-keyword" id="clear-keyword" aria-label="検索語を消す" hidden>×</button></div>
+      <div class="filters">
+        <div class="field"><label for="year">開催年</label><select id="year" name="year"><option value="">すべての年</option></select></div>
+        <div class="field"><label for="month">開催月</label><select id="month" name="month"><option value="">すべての月</option></select></div>
+        <div class="field"><label for="region">開催場所</label><select id="region" name="region"><option value="">すべての開催場所</option></select></div>
+        <div class="field"><label for="genre">ジャンル</label><select id="genre" name="genre"><option value="">すべてのジャンル</option></select></div>
+      </div>
+      <div id="search-actions" class="search-actions" hidden><button class="text-button" type="reset">条件をクリア</button></div>
+    </form>
+    <div class="results-toolbar"><p id="result-count" role="status" aria-live="polite">読み込み中…</p><div class="sort-field"><label for="sort">並び順</label><select id="sort"><option value="newest">開催が新しい順</option><option value="oldest">開催が古い順</option><option value="title">作品名順</option><option value="author">著者・制作者名順</option></select></div></div>
+    <section id="results" tabindex="-1" aria-label="検索結果"><ol id="book-list" class="book-list"></ol><div id="empty-state" class="empty-state" hidden><h2>条件に合う課題本がありません</h2><p>検索語を短くするか、開催場所やジャンルの条件を変えてみてください。</p><button id="empty-reset" type="button">条件をクリア</button></div><button type="button" id="show-more" class="more-button" hidden>さらに25作品表示</button></section>
+    <div class="data-note"><p id="source-status" role="status">公式読書会の一覧を読み込んでいます。</p><button type="button" id="refresh-data" class="text-button" disabled>シートを再読み込み</button></div>
+    <noscript>検索にはJavaScriptが必要です。</noscript>
+  </main>
+  </body>
+</html>
