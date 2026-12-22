@@ -53,10 +53,24 @@ function eventLink(b,e){
   const label=`${escape(b.title)} ${escape(dateLabel(e.date))} ${escape(e.region||'開催場所未設定')}`;
   const metadata=`<span>${escape(dateLabel(e.date))}</span><span>${escape(e.region||'開催場所未設定')}</span>${e.group?`<span class="group-tag">${escape(e.group)}</span>`:''}`;
   const sourceLinks=eventPages(e);
-  const url=sourceLinks[0]?.url;
+  const isMixi=source=>new URL(source.url).hostname==='mixi.jp';
+  const isBlog=source=>new URL(source.url).pathname.startsWith('/blogs/');
+  const mixiLinks=sourceLinks.filter(isMixi);
+  const publicLinks=sourceLinks.filter(source=>!isMixi(source));
+  const eventLinks=publicLinks.filter(source=>!isBlog(source));
+  const blogs=publicLinks.filter(isBlog);
+  const url=eventLinks[0]?.url??blogs[0]?.url;
   const main=url?`<a class="event-link" href="${escape(url)}" target="_blank" rel="noopener" aria-label="${label}の出典ページ">${metadata}</a>`:`<span class="event-link">${metadata}</span>`;
-  const primary=sourceLinks.length>1?`<details class="venue-pages"><summary>開催ページ（${sourceLinks.length}件）</summary><div>${sourceLinks.map((s,i)=>`<a href="${escape(s.url)}" target="_blank" rel="noopener">${escape(s.region||(s.url.includes('/blogs/')?'公開ブログ':'開催ページ'+(i+1)))}</a>`).join('')}</div></details>`:'';
-  return primary?`<span class="event-entry">${main}${primary}</span>`:main;
+  const disclosure=(links,title,linkLabel)=>links.length
+    ?`<details class="venue-pages"><summary>${title}（${links.length}件）</summary><div>${links.map((source,i)=>`<a href="${escape(source.url)}" target="_blank" rel="noopener">${escape(linkLabel(source,i))}</a>`).join('')}</div></details>`
+    :'';
+  const relatedEvents=disclosure(eventLinks.slice(1),'ほかの開催ページ',(source,i)=>source.region||'開催ページ'+(i+2));
+  const publicBlogs=disclosure(blogs,'公開ブログ',()=>'公開ブログ');
+  const mixiRecords=mixiLinks.map((source,i)=>{
+    const number=mixiLinks.length>1?' '+(i+1):'';
+    return `<span class="venue-pages"><a href="${escape(source.url)}" target="_blank" rel="noopener">mixi開催記録${number}（承認要）</a></span>`;
+  }).join('');
+  return relatedEvents||publicBlogs||mixiRecords?`<span class="event-entry">${main}${relatedEvents}${publicBlogs}${mixiRecords}</span>`:main;
 }
 function render(updateUrl=true){
   const f=readFilters(),result=selectBooks(books,f),events=new Set(result.flatMap(b=>b.events.map(e=>e.eventId+'|'+e.date)));
@@ -100,7 +114,7 @@ async function loadSheet(){
     });
     const liveBooks=parseSheetResponse(response);
     if(!liveBooks.length)throw new Error('empty');
-    books=liveBooks;liveLoaded=true;loadFailed=false;refreshOptions();render(false);status.textContent='検索シートの最新版を表示しています。';
+    books=liveBooks;liveLoaded=true;loadFailed=false;refreshOptions();render(false);status.textContent='';
   }catch{
     if(!books.length){
       loadFailed=true;
